@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Академия Стратег: слушать</title>
+<title>Академия Стратег: слушать</title><link rel="icon" href="logo.png">
 <style>
 :root{--b:#005475;--b2:#e6f1f5;--t:#14262e;--m:#5d7480;--l:#d5e3e9;--bg:#f4f8fa;--w:#fff}
 @media(prefers-color-scheme:dark){:root{--b:#4fb3d9;--b2:#12303c;--t:#e8f1f5;--m:#8fa8b4;--l:#23404d;--bg:#0c1a21;--w:#122832}}
@@ -34,6 +34,7 @@ a{color:var(--b)}.pill{display:flex;gap:6px;flex-wrap:wrap}.pill button{border:1
 #md{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:none;align-items:flex-end}#md.on{display:flex}
 #md .bx{background:var(--w);width:100%;max-width:430px;margin:0 auto;border-radius:16px 16px 0 0;padding:12px 16px 16px;max-height:92vh;overflow:auto}
 #md video{width:100%;aspect-ratio:16/9;border-radius:10px;background:#000}#md iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000}#md .li{padding:6px 0;cursor:pointer;border-bottom:1px solid var(--l);font-size:13px}#md .li.cur{color:var(--b);font-weight:700}
+img.lg{width:30px;height:30px;border-radius:8px;background:#fff;padding:3px;flex:none;border:1px solid var(--l)}
 </style></head><body><div id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in">
 <div class="prog" id="mprog"><i id="mfill"></i></div>
@@ -97,7 +98,7 @@ setInterval(()=>{if(playing&&!CH[cur].files.length){ttsT+=.25*rate}draw()},250);
 function draw(full){const c=CH[cur];$('#bar').style.display=(view==='player')?'none':'block';const p=pos(),l=len();$('#mt').textContent=c.title;$('#ms').textContent=(c.files.length&&c.parts[fi]?c.parts[fi]+' · ':'')+(playing?'':'пауза · ')+fmt(p)+' / '+fmt(l);$('#mpp').textContent=playing?'⏸':'▶';$('#msp').textContent=rate+'x';$('#mslp').textContent=sleepMin?('☾'+sleepMin):'☾';chProg();$('#mfill').style.width=Math.min(100,p/l*100)+'%';
  if(view==='player'){const f=$('#pf');if(f)f.style.width=Math.min(100,p/l*100)+'%';const t=$('#pt');if(t)t.textContent=fmt(p)+' / '+fmt(l);if(full)render()}else if(full)render()}
 function go(v,a){view=v;arg=a;render();scrollTo(0,0)}
-function hdr(t,back){return `<div class="hdr">${back?`<button class="ib" onclick="go('${back}')" title="Назад">←</button>`:''}<h1>${t}</h1></div>`}
+function hdr(t,back){return `<div class="hdr">${back?`<button class="ib" onclick="go('${back}')" title="Назад">←</button>`:'<img class="lg" src="logo.png" alt="">'}<h1>${t}</h1></div>`}
 function chFrac(){const c=CH[cur];if(c.files.length){let d=0;for(let k=0;k<fi;k++)d+=c.pd[k]||0;const tot=c.dur||1;return Math.min(1,(d+(au.currentTime||0))/tot)}return Math.min(1,ttsT/cdur(c))}
 function chProg(){const c=CH[cur];if(!playing&&!(au.currentTime>0))return;const f=chFrac();if(f>(PG[c.id]||0))PG[c.id]=f;const e=document.querySelector('[data-rp="'+c.id+'"]');if(e)e.style.width=Math.round((PG[c.id]||0)*100)+'%'}
 function mins(c){return c.dur?Math.max(1,Math.round(c.dur/60))+' мин':'~'+Math.max(1,Math.round(cdur(c)/60))+' мин'}
