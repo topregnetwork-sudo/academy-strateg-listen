@@ -50,6 +50,7 @@ const IC={"audio": "<path d=\"M7 4l13 8-13 8z\" fill=\"currentColor\"/>", "video
 const ico=n=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const SHOWTEXT=/[?&]text=1/.test(location.search);
 const FACTS='С 2017 года · более 5000 клиентов';
+const GUIDE=/*GUIDE*/null;
 const au=document.getElementById('au');
 let PG={};try{PG=JSON.parse(localStorage.getItem('pg')||'{}')}catch(e){}
 function savePG(){try{localStorage.setItem('pg',JSON.stringify(PG))}catch(e){}}
@@ -65,12 +66,12 @@ function load(){const c=CH[cur];speechSynthesis.cancel();ttsT=0;if(c.files.lengt
  meta()}
 function meta(){if('mediaSession' in navigator){const c=CH[cur];navigator.mediaSession.metadata=new MediaMetadata({title:c.title,artist:'Академия Стратег',album:c.group});navigator.mediaSession.setActionHandler('play',toggle);navigator.mediaSession.setActionHandler('pause',toggle);navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1))}}
 au.onended=()=>{const c=CH[cur];if(fi<c.files.length-1){fi++;load()}else next()};
-function next(){savePG();if(cur<CH.length-1){cur++;fi=0;load();draw(true)}else{playing=false;draw(true)}}
+function next(){savePG();if(!GUIDE&&cur<CH.length-1){cur++;fi=0;load();draw(true)}else{playing=false;draw(true)}}
 const KL={podcast:['▶','Подкаст'],webinar:['▶','Вебинар'],video:['▶','Видео']};
 let mdI=0,mdK='',mdJ=0,mrate=1,mq='auto',maud=false,curM=null;
 function stepM(d){const items=CH[mdI].media.filter(m=>m.kind===mdK);const j=mdJ+d;if(j>=0&&j<items.length)openMedia(mdI,mdK,j)}
 const mv=()=>document.getElementById('mv');
-document.getElementById('mv').onended=()=>stepM(1);
+document.getElementById('mv').onended=()=>{if(!GUIDE)stepM(1)};
 function mmss(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function loadM(keep,np){const m=curM,v=mv(),t=keep?v.currentTime:0;const src=maud&&m.aud?m.aud:(mq==='360'&&m.q360?m.q360:m.src);v.src=src;v.playbackRate=mrate;v.addEventListener('loadedmetadata',function f(){v.removeEventListener('loadedmetadata',f);if(t)v.currentTime=t;v.playbackRate=mrate;if(!np)v.play().catch(()=>{})});v.style.display=maud&&m.aud?'block':'block';v.style.aspectRatio=maud&&m.aud?'auto':'16/9';v.style.height=maud&&m.aud?'54px':''}
 function ctlM(){const m=curM;let h=`<button class="ib" style="width:auto;padding:0 10px;font-size:12px" onclick="mrate=[1,1.25,1.5,2,.75][([1,1.25,1.5,2,.75].indexOf(mrate)+1)%5];mv().playbackRate=mrate;ctlM()" title="Скорость">${mrate}x</button>`;
@@ -99,7 +100,7 @@ function cycleRate(){const R=[1,1.25,1.5,2,.75];setRate(R[(R.indexOf(rate)+1)%R.
 function setRate(r){rate=r;au.playbackRate=r;draw(true)}
 function setSleep(m){clearTimeout(sleepT);sleepMin=m;if(m)sleepT=setTimeout(()=>{playing=false;au.pause();speechSynthesis.cancel();sleepMin=0;draw(true)},m*60000);draw(true)}
 setInterval(()=>{if(playing&&!CH[cur].files.length){ttsT+=.25*rate}draw()},250);
-function draw(full){const c=CH[cur];$('#bar').style.display=(view==='player')?'none':'block';const p=pos(),l=len();$('#mt').textContent=c.title;$('#ms').textContent=(c.files.length&&c.parts[fi]?c.parts[fi]+' · ':'')+(playing?'':'пауза · ')+fmt(p)+' / '+fmt(l);$('#mpp').textContent=playing?'⏸':'▶';$('#msp').textContent=rate+'x';$('#mslp').textContent=sleepMin?('☾'+sleepMin):'☾';chProg();$('#mfill').style.width=Math.min(100,p/l*100)+'%';
+function draw(full){const c=CH[cur];$('#bar').style.display=(view==='player'||(GUIDE&&!au.getAttribute('src')))?'none':'block';const p=pos(),l=len();$('#mt').textContent=c.title;$('#ms').textContent=(c.files.length&&c.parts[fi]?c.parts[fi]+' · ':'')+(playing?'':'пауза · ')+fmt(p)+' / '+fmt(l);$('#mpp').textContent=playing?'⏸':'▶';$('#msp').textContent=rate+'x';$('#mslp').textContent=sleepMin?('☾'+sleepMin):'☾';chProg();$('#mfill').style.width=Math.min(100,p/l*100)+'%';
  if(view==='player'){const f=$('#pf');if(f)f.style.width=Math.min(100,p/l*100)+'%';const t=$('#pt');if(t)t.textContent=fmt(p)+' / '+fmt(l);if(full)render()}else if(full)render()}
 function go(v,a){view=v;arg=a;render();scrollTo(0,0)}
 function hdr(t,back){return `<div class="hdr">${back?`<button class="ib" onclick="go('${back}')" title="Назад">←</button>`:'<img class="lg" src="logo.png" alt="">'}<h1>${t}</h1></div>`}
@@ -119,6 +120,7 @@ function mediaIcons(c,i){const ks=[...new Set(c.media.map(m=>m.kind))];return ks
 function rowItem(i){const c=CH[i];return `<div id="ch-${c.id}" class="card item row ${i===cur?'cur':''} ${c.isstep?'st':''}" onclick="${i===cur&&playing?'toggle()':`play(${i})`}"><div class="code">${c.code||'•'}</div><div class="grow"><b>${c.title}${(PG[c.id]||0)>=.97?' ✓':''}</b><div class="sub">${mins(c)}${c.files.length?'':' · голос браузера'}</div><div class="rb" onclick="seekRow(event,${i})" style="padding:6px 0 4px;cursor:pointer"><div style="height:4px;background:var(--l);border-radius:2px"><i data-rp="${c.id}" style="display:block;height:100%;width:${Math.round((PG[c.id]||0)*100)}%;background:var(--b);border-radius:2px"></i></div></div></div>${mediaIcons(c,i)}<button class="ib on" onclick="event.stopPropagation();${i===cur&&playing?'toggle()':`play(${i})`}" title="Слушать">${i===cur&&playing?ico('pause'):ico('audio')}</button></div>`}
 function groupsAll(){let h='',g='',sg='';CH.forEach((c,i)=>{if(c.group!==g){if(g)h+=consBtn();g=c.group;sg='';h+=`<h2 style="color:var(--b);font-size:15px;border-bottom:2px solid var(--b);padding-bottom:4px">${g}</h2>`}if((c.sub||'')!==sg){sg=c.sub||'';if(sg)h+=`<div class="sub" style="margin:10px 0 2px;font-weight:700;text-transform:uppercase">${sg}</div>`}h+=rowItem(i)});return h+consBtn()}
 function render(){const A=$('#app');let h='';const c=CH[cur];
+if(GUIDE){A.innerHTML=guideHtml();draw();if(!window._ga){window._ga=1;setTimeout(guideAfter,0)}return}
 if(view==='home'){const tot=Math.round(CH.reduce((a,x)=>a+cdur(x),0)/60);h=hdr('Академия Стратег')+`<div class="hero"><h1>Маршрут к свободе в бизнесе</h1><p>Стратегическое управление: переход собственника на другой вид управления.</p><div class="chips"><span>С 2017 года</span><span>5000+ клиентов</span></div><button class="btn" onclick="play(0)">▶ Слушать всё подряд · ${tot} мин</button></div>
 <details><summary>Как слушать в машине</summary><p>Нажмите «Слушать всё подряд» и положите телефон: главы идут сами, одна за другой. Управление есть на экране блокировки.</p></details>
 ${groupsAll()}`}
@@ -129,6 +131,7 @@ else if(view==='player'){h=hdr('Слушать всё','home')+`<div class="band
 <h2>Таймер сна</h2><div class="pill">${[[0,'выкл'],[15,'15 мин'],[30,'30 мин'],[60,'60 мин']].map(s=>`<button class="${s[0]===sleepMin?'on':''}" onclick="setSleep(${s[0]})">${s[1]}</button>`).join('')}</div>
 ${consBtn()}`}
 A.innerHTML=h;draw()}
+
 render();
 /* Прямая ссылка на курс: ?c=<id курса>[&m=<номер материала, с 1>] (вместе с ?ref= работает). Неизвестное значение: список как раньше. */
 (function(){try{const q=new URLSearchParams(location.search),id=q.get('c');if(!id)return;const i=CH.findIndex(x=>x.id===id);if(i<0)return;
