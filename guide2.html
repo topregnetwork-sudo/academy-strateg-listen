@@ -213,7 +213,46 @@ document.querySelectorAll('.gs[data-q]').forEach(sec=>{const all=sec.getAttribut
 sec.querySelectorAll('.crd').forEach(c=>{const m=!q||all||(c.getAttribute('data-q')||'').includes(q);c.classList.toggle('hide',!m);if(m)any=true});
 sec.classList.toggle('hide',!!q&&!any)});
 const how=document.getElementById('how');if(how)how.classList.toggle('hide',!!q)};
-window.guideHtml=()=>G.kind===1?guide1():G.kind===3?guide3():guide2();
+
+/* Личная страница куратора (kind 4): один синдром = один экран, плеер раскрывается в карточке, звук только по нажатию */
+function guide4(){document.body.classList.add('pp');const seen={};
+const crs=c=>{const ch=CH[c.ci],a=ch.files.length>0,v=(c.media||[]).length>0,id=seen[c.id]?'':'course-'+c.id;seen[c.id]=1;
+return `<div class="crs crd" ${id?`id="${id}"`:''} data-ci="${c.ci}" data-c="${c.id}"><div class="ch">${e(c.title)}</div><p>${e(c.one)}</p><p class="rs"><b>Результат:</b> ${e(c.res)}</p>
+<div class="bts">${a?`<button class="ib2" data-k="a" onclick="p4(this,'a')">${ico('audio')} Слушать</button>`:''}${v?`<button class="ib2" data-k="v" onclick="p4(this,'v')">${ico('video')} Смотреть</button>`:''}</div><div class="pl" hidden></div></div>`};
+let h=`<header class="ph"><img class="lg" src="logo.png" alt=""><div><h1>${e(G.h1)}</h1><p>${e(G.sub)}</p></div></header>
+<nav class="pn" id="gnav">${G.S.map(s=>`<a href="#syndrome-${s.n}" title="${e(s.name)}"><b>${s.n}</b><span> ${e(s.name.length>24?s.name.slice(0,23)+'…':s.name)}</span></a>`).join('')}</nav><main class="pm">`;
+G.S.forEach(s=>{h+=`<section class="scr" id="syndrome-${s.n}"><div class="scrh"><span class="num">${s.n}</span><div><h2>${e(s.name)}</h2><div class="rb">${e(s.rub)}</div></div></div>
+<div class="grid"><div class="left"><div class="box"><p class="sec">Что это значит</p><p>${e(s.what)}</p></div><div class="box"><p class="sec">Точки графика</p><p>${s.marks.map(i=>`<span class="pt">${e(G.labels[i])}</span>`).join(' ')}</p></div><div class="box"><p class="sec">Почему эти курсы</p><p>${e(s.why)}</p></div></div>
+<div class="right"><p class="sec">Начальные курсы</p>${s.courses.map(crs).join('')}</div></div></section>`});
+h+=`</main><div class="cta"><a href="${testUrl()}" target="_blank" rel="noopener">Записаться на бизнес-тест</a>${G.event&&REF?`<a class="s" href="${APP}/go/${REF}?to=event" target="_blank" rel="noopener">Записаться на мероприятие</a>`:''}</div>`;
+return h}
+(function(){const st=document.createElement('style');st.textContent=`
+body.pp{background:var(--bg)}body.pp #app{max-width:1150px;padding:0 0 96px}body.pp #bar{display:none!important}
+.ph{background:var(--b);color:#fff;padding:14px 20px;display:flex;gap:12px;align-items:center}.ph h1{font-size:18px}.ph p{margin:2px 0 0;opacity:.88;font-size:13px}
+.pn{position:sticky;top:0;background:var(--w);border-bottom:1px solid var(--l);padding:8px 20px;display:flex;gap:8px;flex-wrap:wrap;z-index:5}.pn a{font-size:12px;color:var(--b);border:1.5px solid var(--b);border-radius:8px;padding:4px 9px;text-decoration:none;white-space:nowrap}
+.pm{padding:6px 20px}.scr{background:var(--w);border:1px solid var(--l);border-radius:14px;padding:14px 16px;margin:16px 0;scroll-margin-top:56px}
+.scrh{display:flex;gap:12px;align-items:center;margin-bottom:10px}.scrh h2{margin:0;font-size:19px;color:var(--t);text-transform:none;letter-spacing:0}.num{width:34px;height:34px;border-radius:50%;background:var(--b);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}.rb{color:var(--m);font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1.6fr;gap:16px}.box{border:1px solid var(--l);border-radius:12px;padding:10px 12px;margin-bottom:10px}.box p{margin:4px 0}.sec{font-size:11px;text-transform:uppercase;color:var(--m);letter-spacing:.04em;margin:0 0 4px}
+.pt{display:inline-block;background:#fff4ec;border:1px solid #ffd9bf;color:#e8590c;border-radius:8px;padding:2px 8px;font-size:12px;margin:2px 2px 0 0;font-weight:600}
+.crs{border:1px solid var(--l);border-radius:12px;padding:10px 12px;margin:8px 0;scroll-margin-top:56px}.ch{font-weight:700}.rs{color:var(--m);font-size:13px}.bts{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.ib2{min-height:34px;padding:0 12px;border-radius:8px;border:1.5px solid var(--b);background:var(--w);color:var(--b);font:600 13px system-ui;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.ib2.on{background:var(--b);color:#fff}
+.pl{margin-top:8px;background:var(--b2);border-radius:10px;padding:8px}.pl[hidden]{display:none}.pl video,.pl iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:#000;display:block}.pl audio{width:100%}.pl .cp{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pl .cp button{border:1px solid var(--l);background:var(--w);color:var(--b);border-radius:8px;padding:4px 9px;font-size:12px;cursor:pointer}.pl .cp button.on{background:var(--b);color:#fff}
+.cta{position:fixed;left:0;right:0;bottom:0;background:var(--w);border-top:1px solid var(--l);padding:10px 16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;z-index:6}.cta a{padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:700;background:var(--b);color:#fff;text-align:center}.cta a.s{background:var(--w);color:var(--b);border:1.5px solid var(--b)}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.pn{flex-wrap:nowrap;overflow-x:auto;padding:8px 12px}.pn span{display:none}.pn a{padding:4px 12px;font-size:13px}.pm{padding:4px 12px}.ph{padding:12px 14px}.ph h1{font-size:16px}.scrh h2{font-size:17px}.cta a{flex:1}.cta{padding:8px 12px}}
+`;document.head.appendChild(st);
+const stopAll=()=>document.querySelectorAll('.pl audio,.pl video').forEach(m=>m.pause());
+document.addEventListener('play',ev=>{document.querySelectorAll('.pl audio,.pl video').forEach(m=>{if(m!==ev.target)m.pause()})},true);
+const media=(c)=>{const cr=GUIDE.S.flatMap(s=>s.courses).find(x=>x.id===c);return (cr.media||[]).map(m=>({label:m.label,m:CH[m.i].media.filter(x=>x.kind===m.k)[m.j]}))};
+function setVideo(pl,it,on){const m=it.m;pl.querySelector('.vv').innerHTML=m.src?`<video controls playsinline preload="none" src="${e(m.src)}"></video>`:`<iframe src="${e(m.embed||m.url)}" allow="fullscreen" allowfullscreen loading="lazy"></iframe>`;pl.querySelectorAll('.cp button').forEach((b,i)=>b.classList.toggle('on',i===on))}
+window.p4=function(btn,k){const crd=btn.closest('.crd'),pl=crd.querySelector('.pl'),same=!pl.hidden&&pl.dataset.k===k;stopAll();
+document.querySelectorAll('.pl').forEach(x=>{x.hidden=true;x.innerHTML='';x.dataset.k='';x.closest('.crd').querySelectorAll('.ib2').forEach(b=>b.classList.remove('on'))});
+if(same)return;btn.classList.add('on');pl.dataset.k=k;pl.hidden=false;const ch=CH[+crd.dataset.ci];
+if(k==='a'){pl.innerHTML=`<audio controls preload="none" src="audio/${e(ch.files[0])}"></audio>`+(ch.files.length>1?`<div class="cp">${ch.files.map((f,j)=>`<button class="${j?'':'on'}" onclick="p4a(this,${j})">${e(ch.parts[j]||'Часть '+(j+1))}</button>`).join('')}</div>`:'');const au_=pl.querySelector('audio');au_.dataset.j=0;au_.onended=()=>{const j=+au_.dataset.j+1;if(j<ch.files.length)p4a(pl.querySelectorAll('.cp button')[j]||null,j,au_,ch)}}
+else{const its=media(crd.dataset.c);pl.innerHTML=`<div class="vv"></div>`+(its.length>1?`<div class="cp">${its.map((x,i)=>`<button onclick="p4v(this,${i})">${e(x.label)}</button>`).join('')}</div>`:'');setVideo(pl,its[0],0)}};
+window.p4a=function(b,j,au_,ch){const pl=(b||au_).closest('.pl');ch=ch||CH[+pl.closest('.crd').dataset.ci];au_=au_||pl.querySelector('audio');au_.src='audio/'+ch.files[j];au_.dataset.j=j;au_.play().catch(()=>{});pl.querySelectorAll('.cp button').forEach((x,i)=>x.classList.toggle('on',i===j))};
+window.p4v=function(b,i){const crd=b.closest('.crd'),pl=crd.querySelector('.pl');stopAll();setVideo(pl,media(crd.dataset.c)[i],i)};
+})();
+window.guideHtml=()=>G.kind===1?guide1():G.kind===3?guide3():G.kind===4?guide4():guide2();
 window.guideAfter=function(){const h=location.hash.slice(1);if(h){const el=document.getElementById(h);if(el)el.scrollIntoView({block:'start'})}};
 })();
 
