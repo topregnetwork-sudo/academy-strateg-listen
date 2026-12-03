@@ -41,7 +41,7 @@ img.lg{width:30px;height:30px;border-radius:8px;background:#fff;padding:3px;flex
 <div class="row"><div class="grow" onclick="go('player')" style="cursor:pointer;min-width:0"><b id="mt" style="font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></b><div class="sub" id="ms"></div></div>
 <button class="ib" id="mslp" onclick="cycleSleep()" title="Таймер сна" style="font-size:11px">☾</button><button class="ib" id="msp" onclick="cycleRate()" title="Скорость" style="font-size:11px">1x</button><button class="ib" onclick="step(-1)" title="Назад">⏮</button><button class="ib on" id="mpp" onclick="toggle()" title="Пуск/пауза">▶</button><button class="ib" onclick="step(1)" title="Дальше">⏭</button></div></div></div>
 <div id="md"><div class="bx"><div class="row"><button class="ib" id="mpv" onclick="stepM(-1)" title="Предыдущее видео">←</button><b class="grow" id="mdt" style="font-size:13px"></b><button class="ib" id="mnx" onclick="stepM(1)" title="Следующее видео">→</button><button class="ib" onclick="closeMedia()" title="Закрыть">✕</button></div>
-<video id="mv" controls playsinline preload="metadata" style="display:none"></video><iframe id="mdf" allow="autoplay; fullscreen; encrypted-media" allowfullscreen style="display:none"></iframe>
+<video id="mv" controls playsinline preload="metadata" style="display:none"></video><button id="mbig" class="btn" style="display:none;width:100%;margin:8px 0;font-size:16px;padding:14px" onclick="this.style.display='none';mv().play().catch(()=>{})"></button><iframe id="mdf" allow="autoplay; fullscreen; encrypted-media" allowfullscreen style="display:none"></iframe>
 <div class="row" id="mctl" style="margin:8px 0;gap:6px"></div><div id="mtc"></div><div id="mdl"></div></div></div>
 <audio id="au" preload="auto"></audio>
 <script>
@@ -72,15 +72,15 @@ function stepM(d){const items=CH[mdI].media.filter(m=>m.kind===mdK);const j=mdJ+
 const mv=()=>document.getElementById('mv');
 document.getElementById('mv').onended=()=>stepM(1);
 function mmss(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function loadM(keep){const m=curM,v=mv(),t=keep?v.currentTime:0;const src=maud&&m.aud?m.aud:(mq==='360'&&m.q360?m.q360:m.src);v.src=src;v.playbackRate=mrate;v.addEventListener('loadedmetadata',function f(){v.removeEventListener('loadedmetadata',f);if(t)v.currentTime=t;v.playbackRate=mrate;v.play().catch(()=>{})});v.style.display=maud&&m.aud?'block':'block';v.style.aspectRatio=maud&&m.aud?'auto':'16/9';v.style.height=maud&&m.aud?'54px':''}
+function loadM(keep,np){const m=curM,v=mv(),t=keep?v.currentTime:0;const src=maud&&m.aud?m.aud:(mq==='360'&&m.q360?m.q360:m.src);v.src=src;v.playbackRate=mrate;v.addEventListener('loadedmetadata',function f(){v.removeEventListener('loadedmetadata',f);if(t)v.currentTime=t;v.playbackRate=mrate;if(!np)v.play().catch(()=>{})});v.style.display=maud&&m.aud?'block':'block';v.style.aspectRatio=maud&&m.aud?'auto':'16/9';v.style.height=maud&&m.aud?'54px':''}
 function ctlM(){const m=curM;let h=`<button class="ib" style="width:auto;padding:0 10px;font-size:12px" onclick="mrate=[1,1.25,1.5,2,.75][([1,1.25,1.5,2,.75].indexOf(mrate)+1)%5];mv().playbackRate=mrate;ctlM()" title="Скорость">${mrate}x</button>`;
  if(m.q360)h+=`<button class="ib ${mq==='360'?'on':''}" style="width:auto;padding:0 10px;font-size:12px" onclick="mq=mq==='360'?'auto':'360';loadM(true);ctlM()" title="Качество">${mq==='360'?'360p':'Авто'}</button>`;
  if(m.aud)h+=`<button class="ib ${maud?'on':''}" style="width:auto;padding:0 10px;font-size:12px" onclick="maud=!maud;loadM(true);ctlM()" title="Только звук">звук</button>`;
  document.getElementById('mctl').innerHTML=h}
 function seekM(s){const v=mv();v.currentTime=s;v.play().catch(()=>{})}
-function openMedia(i,k,j){if(playing)toggle();mdI=i;mdK=k;const items=CH[i].media.filter(m=>m.kind===k);j=j||0;mdJ=j;const m=curM=items[j];$('#mdt').textContent=KL[k][1]+(items.length>1?' '+(j+1)+' из '+items.length:'')+': '+m.title;document.getElementById('mpv').style.visibility=j>0?'visible':'hidden';document.getElementById('mnx').style.visibility=j<items.length-1?'visible':'hidden';
+function openMedia(i,k,j,np){if(playing)toggle();const bg=document.getElementById('mbig');bg.style.display='none';mdI=i;mdK=k;const items=CH[i].media.filter(m=>m.kind===k);j=j||0;mdJ=j;const m=curM=items[j];$('#mdt').textContent=KL[k][1]+(items.length>1?' '+(j+1)+' из '+items.length:'')+': '+m.title;document.getElementById('mpv').style.visibility=j>0?'visible':'hidden';document.getElementById('mnx').style.visibility=j<items.length-1?'visible':'hidden';
  const v=mv(),f=document.getElementById('mdf');
- if(m.src){f.style.display='none';f.src='about:blank';loadM(false);ctlM();document.getElementById('mtc').innerHTML=(m.tc&&m.tc.length)?`<h2 style="margin:10px 0 4px">Темы</h2>`+m.tc.map(x=>`<div class="li" onclick="seekM(${x[0]})"><span class="sub">${mmss(x[0])}</span> ${x[1]}</div>`).join(''):''}
+ if(m.src){f.style.display='none';f.src='about:blank';loadM(false,np);ctlM();if(np){bg.textContent=k==='video'||k==='webinar'?'Смотреть':'Слушать';bg.style.display='block'}document.getElementById('mtc').innerHTML=(m.tc&&m.tc.length)?`<h2 style="margin:10px 0 4px">Темы</h2>`+m.tc.map(x=>`<div class="li" onclick="seekM(${x[0]})"><span class="sub">${mmss(x[0])}</span> ${x[1]}</div>`).join(''):''}
  else{v.pause();v.removeAttribute('src');v.style.display='none';f.style.display='block';f.src=m.embed||m.url;document.getElementById('mctl').innerHTML='';document.getElementById('mtc').innerHTML=''}
  $('#mdl').innerHTML='';$('#md').classList.add('on')}
 function closeMedia(){$('#md').classList.remove('on');const v=mv();v.pause();v.removeAttribute('src');v.load();document.getElementById('mdf').src='about:blank'}
@@ -134,5 +134,5 @@ render();
 (function(){try{const q=new URLSearchParams(location.search),id=q.get('c');if(!id)return;const i=CH.findIndex(x=>x.id===id);if(i<0)return;
 const el=document.getElementById('ch-'+id);if(el){el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--b)'}
 const n=parseInt(q.get('m'),10),md=CH[i].media||[];
-if(n>=1&&n<=md.length){const k=md[n-1].kind;openMedia(i,k,md.filter(x=>x.kind===k).indexOf(md[n-1]))}}catch(e){}})();
+if(n>=1&&n<=md.length){const k=md[n-1].kind;openMedia(i,k,md.filter(x=>x.kind===k).indexOf(md[n-1]),true)}}catch(e){}})();
 </script></body></html>
