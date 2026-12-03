@@ -160,7 +160,7 @@ const line=`<polyline points="${vals.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill=
 const dots=vals.map((v,i)=>{const m=marks.includes(i);return `<circle cx="${x(i)}" cy="${y(v)}" r="5.5" fill="${m?'#e8590c':'#005579'}" stroke="#fff" stroke-width="1.5"/><text x="${x(i)}" y="${y(v)-11}" text-anchor="middle" font-size="11" font-weight="700" fill="${m?'#e8590c':'#005579'}">${v}</text>`}).join('');
 const lab=SHORT.map((s,i)=>`<text x="${x(i)}" y="${B+16}" text-anchor="middle" font-size="9" fill="${marks.includes(i)?'#e8590c':'#454a4e'}" font-weight="${marks.includes(i)?700:400}">${s.split('\n').map((r,k)=>`<tspan x="${x(i)}" dy="${k?11:0}">${r}</tspan>`).join('')}</text>`).join('');
 return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="График"><rect width="${W}" height="${H}" fill="#fff"/>${g}${halo}${line}${dots}${lab}</svg>`}
-function mediaBtns(c){return (c.media||[]).map(m=>`<button onclick="openMedia(${m.i},'${m.k}',${m.j},true)" title="Смотреть">${ico('video')} ${e(m.label)}</button>`).join('')||'<span class="nov">видео готовится</span>'}
+function mediaBtns(c){return (c.media||[]).map(m=>`<button onclick="openMedia(${m.i},'${m.k}',${m.j},true)" title="Смотреть">${ico('video')} ${e(m.label)}</button>`).join('')||(G.kind===3?'':'<span class="nov">видео готовится</span>')}
 function partBtns(c){const p=c.pts||{};let h=`<button class="on" onclick="play(${c.ci})" title="Слушать">${ico('audio')} Слушать весь курс</button>`;
 if(G.kind===2){[['about','О курсе'],['learn','Обучение'],['impl','Внедрение']].forEach(([k,l])=>{if(p[k]>=0&&p[k]!=null)h+=`<button onclick="playPart(${c.ci},${p[k]})">${ico('audio')} ${l}</button>`})}
 return h}
@@ -191,19 +191,34 @@ G.steps.forEach((s,i)=>{h+=`<section class="gs" id="step-${i+1}" data-q="${e((s.
 const hd=G.holdings;h+=`<section class="gs" id="holdings" data-q="холдинги следующий уровень"><h2 class="t">Следующий уровень: Холдинги</h2><div class="crd" id="course-holdings" data-q="холдинги"><b class="n">${e(hd.title)}</b><div class="acts"><button class="on" onclick="play(${hd.ci})">${ico('audio')} Слушать</button>${mediaBtns(hd)}</div></div></section>`;
 h+=`<p class="sub">Порядок и номера курсов как во вкладке «Курсы» кабинета. Основной маршрут начинается после начальных курсов и по синдромам не подбирается. Академия Стратег. Пособие для кураторов.</p>`;
 return h}
+function cbtns(){return `<div class="acts" style="margin:10px 0"><a class="btn" style="text-decoration:none" href="${botUrl()}">Записаться на разбор</a><a class="btn s" style="text-decoration:none" href="${testUrl()}" target="_blank" rel="noopener">Пройти бизнес-тест</a></div>`}
+function ccourse(c,idp){const aud=c.pts&&c.pts.learn>=0&&G.kind===3&&c.main?[['about','О курсе'],['learn','Обучение'],['impl','Внедрение']].filter(([k])=>c.pts[k]>=0).map(([k,l])=>`<button onclick="playPart(${c.ci},${c.pts[k]})">${ico('audio')} ${l}</button>`).join(''):'';
+return `<div class="crd" id="${idp}" data-q="${e((c.title+' '+(c.desc||'')+' '+(c.gives||'')+' '+(c.changes||'')).toLowerCase())}"><b class="n">${c.n?c.n+'. ':''}${e(c.title)}</b>
+<div class="acts"><button class="on" onclick="play(${c.ci})" title="Слушать">${ico('audio')} Слушать</button>${aud}${mediaBtns(c)}</div>
+${c.desc?`<p>${e(c.desc)}</p>`:''}${c.gives?`<div class="k">Что вы получите</div><div>${e(c.gives)}</div>`:''}${c.changes?`<div class="k">Результат</div><div>${e(c.changes)}</div>`:''}
+<div class="acts"><button onclick="copyLink('${c.id}')" title="Скопировать ссылку на курс">Ссылка на курс</button></div></div>`}
+function guide3(){let h=head();
+h+=`<div class="nav" id="gnav"><a href="#starter">Начальные курсы</a>${G.steps.map((s,i)=>`<a href="#step-${i+1}">${i+1} ступень</a>`).join('')}<a href="#holdings">Холдинги</a></div>${cbtns()}`;
+h+=`<section class="gs" id="starter" data-q="начальные курсы"><h2 class="t">Начальные курсы</h2><div class="sub">С чего начать, если чего-то не хватает: времени, денег или сотрудников.</div>`;
+G.rubs.forEach(r=>{h+=`<div class="k"><b>${e(r.name)}</b></div>`+r.cs.map(c=>ccourse(c,'course-'+c.id)).join('')});
+h+=`</section>`;
+G.steps.forEach((s,i)=>{h+=`<section class="gs" id="step-${i+1}" data-q="${e((s.name+' '+s.res).toLowerCase())}"><h2 class="t">${e(s.name)}</h2><div class="sub">${e(s.res)}</div>${s.cs.map(c=>ccourse(c,'course-'+c.id)).join('')}</section>`});
+h+=`<section class="gs" id="holdings" data-q="холдинги"><h2 class="t">Холдинги</h2>${ccourse(G.holdings,'course-holdings')}</section>${cbtns()}<p class="sub">Академия Стратег. С 2017 года, более 5000 клиентов.</p>`;
+return h}
+window.copyLink=function(id){const u=location.href.split('#')[0].split('?')[0]+'#course-'+id;try{navigator.clipboard.writeText(u).then(()=>{},()=>prompt('Ссылка на курс',u))}catch(x){prompt('Ссылка на курс',u)}};
 window.gfilter=function(){const q=document.getElementById('gq').value.trim().toLowerCase();
 document.querySelectorAll('.gs[data-q]').forEach(sec=>{const all=sec.getAttribute('data-q').includes(q);let any=all;
 sec.querySelectorAll('.crd').forEach(c=>{const m=!q||all||(c.getAttribute('data-q')||'').includes(q);c.classList.toggle('hide',!m);if(m)any=true});
 sec.classList.toggle('hide',!!q&&!any)});
 const how=document.getElementById('how');if(how)how.classList.toggle('hide',!!q)};
-window.guideHtml=()=>G.kind===1?guide1():guide2();
+window.guideHtml=()=>G.kind===1?guide1():G.kind===3?guide3():guide2();
 window.guideAfter=function(){const h=location.hash.slice(1);if(h){const el=document.getElementById(h);if(el)el.scrollIntoView({block:'start'})}};
 })();
 
 render();
 /* Прямая ссылка на курс: ?c=<id курса>[&m=<номер материала, с 1>] (вместе с ?ref= работает). Неизвестное значение: список как раньше. */
 (function(){try{const q=new URLSearchParams(location.search),id=q.get('c');if(!id)return;const i=CH.findIndex(x=>x.id===id);if(i<0)return;
-const el=document.getElementById('ch-'+id);if(el){el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--b)'}
+const el=document.getElementById('ch-'+id)||document.getElementById('course-'+id);if(el){el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--b)'}
 const n=parseInt(q.get('m'),10),md=CH[i].media||[];
 if(n>=1&&n<=md.length){const k=md[n-1].kind;openMedia(i,k,md.filter(x=>x.kind===k).indexOf(md[n-1]),true)}}catch(e){}})();
 </script></body></html>

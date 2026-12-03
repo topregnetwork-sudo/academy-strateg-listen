@@ -135,7 +135,7 @@ A.innerHTML=h;draw()}
 render();
 /* Прямая ссылка на курс: ?c=<id курса>[&m=<номер материала, с 1>] (вместе с ?ref= работает). Неизвестное значение: список как раньше. */
 (function(){try{const q=new URLSearchParams(location.search),id=q.get('c');if(!id)return;const i=CH.findIndex(x=>x.id===id);if(i<0)return;
-const el=document.getElementById('ch-'+id);if(el){el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--b)'}
+const el=document.getElementById('ch-'+id)||document.getElementById('course-'+id);if(el){el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--b)'}
 const n=parseInt(q.get('m'),10),md=CH[i].media||[];
 if(n>=1&&n<=md.length){const k=md[n-1].kind;openMedia(i,k,md.filter(x=>x.kind===k).indexOf(md[n-1]),true)}}catch(e){}})();
 </script></body></html>
